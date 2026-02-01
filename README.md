@@ -1,61 +1,82 @@
-Student Performance Predictor
+# Student Performance Predictor
 
-A web application that predicts a student’s final exam score based on study hours, attendance, and assignment scores, using a trained Linear Regression model. Built with Python, FastAPI, and scikit-learn.
+Predict a student’s **final exam score** using **study hours, attendance, assignment scores, and exam scores**.  
+Combines **rule-based scoring** and a **Linear Regression ML model**. Built with **Python**, **FastAPI**, and **scikit-learn**.
 
-Features
+---
 
-Predicts final exam scores instantly.
+## Features
 
-Clean, modern frontend with gradient background and card layout.
+- Instant **final score prediction**  
+- Calculates **letter grade** and **confidence**  
+- **Interactive What-If slider** for study hours  
+- Modern frontend with **gradient card layout**  
+- AI-assisted guidance with **disclaimer**
 
-Fully functional local web app using FastAPI.
+---
 
-Setup & Run
+## Setup & Run
 
-Clone the project and navigate to it:
-
+```bash
+# Clone project
+git clone https://github.com/YOUR_USERNAME/student_performance_api.git
 cd student_performance_api
 
-
-Install dependencies:
-
+# Install dependencies
 pip install -r requirements.txt
 
-
-Train the model:
-
+# Train the model
 python train_model.py
 
-
-Start the FastAPI server:
-
+# Start FastAPI server
 uvicorn app:app --reload
-
-
-Open the app in your browser:
-
-http://127.0.0.1:8000
+Open in browser: http://127.0.0.1:8000
 
 Usage
+Enter:
 
-Enter study hours, attendance (%), and assignment score.
+Study Hours per Week (0–20)
 
-Click Predict Score.
+Attendance (%)
 
-View the predicted final exam score.
+Assignment Score (%)
+
+Exam Score (%)
+
+Click Predict Score
+
+View:
+
+Final Score (%)
+
+Grade (A–F)
+
+Confidence
+
+Use What-If slider to explore study hour impact
+
+⚠️ Results are AI-assisted — guidance only
+
+How It Works
+Rule-based scoring:
+Weights — Study: 20%, Attendance: 20%, Assignment: 30%, Exam: 30%
+
+ML prediction: Linear Regression on study hours & attendance
+
+Hybrid score: 70% rule-based + 30% ML
+
+Confidence: Based on difference between rule-based and ML predictions
 
 Project Structure
 student_performance_api/
 ├── app.py              # Backend API
-├── train_model.py      # Trains and saves the model
-├── student_model.pkl   # Trained model
+├── train_model.py      # Trains and saves model
+├── student_model.pkl   # Linear Regression model
 ├── templates/
-│   └── index.html      # Frontend HTML
+│   └── index.html      # Frontend with What-If slider
 └── static/
-    └── style.css       # CSS for frontend
-
+    └── style.css       # CSS
 Dependencies
-
 Python 3.8+
 
 FastAPI
@@ -69,3 +90,10 @@ pandas
 joblib
 
 Jinja2
+
+Notes
+AI-assisted results for guidance only
+
+What-If slider allows exploration of study hours impact
+
+Can deploy online with Render or Railway for a public URL
