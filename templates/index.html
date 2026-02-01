@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Score Calculator</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+    --bg: #89f7fe;
+    --bg2: #66a6ff;
+    --card-bg: #ffffff;
+    --text-main: #333;
+    --text-sub: #555;
+    --input-bg: #ffffff;
+}
+body.dark {
+    --bg: #141e30;
+    --bg2: #243b55;
+    --card-bg: #1f2933;
+    --text-main: #f9fafb;
+    --text-sub: #d1d5db;
+    --input-bg: #111827;
+}
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--bg), var(--bg2));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    transition: background 0.4s ease;
+}
+.container {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 420px;
+    max-width: 95%;
+    text-align: center;
+    color: var(--text-main);
+    transition: background 0.3s ease, color 0.3s ease, transform 0.2s ease;
+    animation: fadeIn 0.5s ease-out;
+}
+.container:hover { transform: translateY(-2px); }
+h1 { margin-bottom: 15px; }
+label { display: block; margin-top: 10px; text-align: left; font-weight: bold; color: var(--text-sub); }
+input { width: 100%; padding: 9px; margin-top: 4px; border-radius: 8px; border: 1px solid #ccc; font-size: 0.95rem; background: var(--input-bg); color: var(--text-main); transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+input:focus { outline: none; border-color: #4facfe; box-shadow: 0 0 0 2px rgba(79,172,254,0.3); }
+input.invalid { border-color: #e74c3c; }
+button { margin-top: 15px; width: 100%; padding: 10px; background: linear-gradient(to right, #00f2fe, #4facfe); border: none; color: white; font-size: 1rem; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+button:hover { opacity: 0.9; transform: scale(1.02); }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+#result { margin-top: 15px; font-size: 1.1rem; font-weight: bold; }
+#meta { margin-top: 5px; font-size: 0.9rem; color: var(--text-sub); }
+#disclaimer { margin-top: 8px; font-size: 0.8rem; color: var(--text-sub); }
+canvas { margin-top: 15px; max-width: 100%; }
+.toggle-btn { width: auto; padding: 6px 10px; font-size: 0.8rem; margin-bottom: 10px; }
+.what-if { margin-top: 15px; text-align: left; font-size: 0.85rem; }
+.what-if input[type="range"] { width: 100%; }
+.what-if-value { font-weight: bold; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 480px) { .container { padding: 20px; } }
+</style>
+</head>
+<body>
+<div class="container">
+    <button class="toggle-btn" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+
+    <h1>Student Score Calculator</h1>
+
+    <label>Study Hours per Week:</label>
+    <input type="number" id="study_hours" step="0.1" min="0" max="20">
+
+    <label>Attendance (%):</label>
+    <input type="number" id="attendance" step="0.1" min="0" max="100">
+
+    <label>Assignment Score (%):</label>
+    <input type="number" id="assignment" step="0.1" min="0" max="100">
+
+    <label>Exam Score (%):</label>
+    <input type="number" id="exam" step="0.1" min="0" max="100">
+
+    <button onclick="calculateScore()">Calculate Score</button>
+
+    <div id="result"></div>
+    <div id="meta"></div>
+
+    <div class="what-if">
+        <div>What‑If: adjust study hours</div>
+        <input type="range" id="whatIfStudy" min="0" max="20" step="0.5" value="0" oninput="updateWhatIfLabel(); whatIfRecalculate();">
+        <div>Study hours: <span class="what-if-value" id="whatIfLabel">0</span> h</div>
+        <div id="whatIfResult"></div>
+    </div>
+
+    <canvas id="breakdownChart"></canvas>
+    <p id="disclaimer"></p>
+</div>
+
+<script>
+let chart;
+let lastInputs = null;
+
+function toggleDarkMode() { document.body.classList.toggle('dark'); }
+function updateWhatIfLabel() { document.getElementById('whatIfLabel').innerText = document.getElementById('whatIfStudy').value; }
+
+async function calculateScore(customStudyHours = null, isWhatIf = false) {
+    const button = document.querySelector("button[onclick='calculateScore()']");
+    if (!isWhatIf) { button.disabled = true; button.innerText = "Calculating..."; document.getElementById("result").innerText = ""; document.getElementById("meta").innerText = ""; }
+
+    const inputs = [
+        { id: "study_hours", max: 20 },
+        { id: "attendance", max: 100 },
+        { id: "assignment", max: 100 },
+        { id: "exam", max: 100 }
+    ];
+
+    let valid = true;
+    const values = {};
+
+    inputs.forEach(input => {
+        const el = document.getElementById(input.id);
+        const val = parseFloat(el.value);
+        el.classList.remove("invalid");
+        if (isNaN(val) || val < 0 || val > input.max) { el.classList.add("invalid"); valid = false; }
+        else values[input.id] = val;
+    });
+
+    if (!valid) {
+        if (!isWhatIf) { document.getElementById("result").innerText = "Please enter all values correctly."; button.disabled = false; button.innerText = "Calculate Score"; }
+        return;
+    }
+
+    if (customStudyHours !== null) values.study_hours = parseFloat(customStudyHours);
+    lastInputs = { ...values };
+
+    try {
+        const body = {
+            study_hours_per_week: values.study_hours,
+            attendance: values.attendance,
+            assignment_score: values.assignment,
+            exam_score: values.exam
+        };
+
+        const response = await fetch("/calculate-score", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        });
+
+        const data = await response.json();
+        const metaText = `Model v${data.model_version} | Confidence: ${(data.confidence * 100).toFixed(0)}%`;
+
+        if (!isWhatIf) {
+            document.getElementById("result").innerText = `Final Score: ${data.final_score}% | Grade: ${data.grade}`;
+            document.getElementById("meta").innerText = metaText;
+            document.getElementById("disclaimer").innerText = data.ai_notice;
+        } else {
+            document.getElementById("whatIfResult").innerText = `What‑If Score: ${data.final_score}% | Grade: ${data.grade} | ${metaText}`;
+        }
+
+        // Update pie chart
+        const ctx = document.getElementById('breakdownChart').getContext('2d');
+        const b = data.breakdown;
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Study', 'Attendance', 'Assignments', 'Exam'],
+                datasets: [{
+                    data: [b.study_hours_score, b.attendance, b.assignment_score, b.exam_score],
+                    backgroundColor: ['#36A2EB','#FFCE56','#FF6384','#4BC0C0']
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+
+    } catch (e) {
+        if (!isWhatIf) document.getElementById("result").innerText = "Server error.";
+        console.error(e);
+    } finally {
+        if (!isWhatIf) { button.disabled = false; button.innerText = "Calculate Score"; }
+    }
+}
+
+function whatIfRecalculate() {
+    const v = document.getElementById('whatIfStudy').value;
+    if (!lastInputs) { document.getElementById("whatIfResult").innerText = "Calculate once first."; return; }
+    calculateScore(v, true);
+}
+</script>
+</body>
+</html>

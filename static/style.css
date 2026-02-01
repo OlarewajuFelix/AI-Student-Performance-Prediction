@@ -1,0 +1,108 @@
+/* Reset */
+* { box-sizing: border-box; margin:0; padding:0; }
+
+/* Body */
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Container */
+.container {
+    background: #fff;
+    width: 400px;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    text-align: center;
+    transition: transform 0.3s;
+}
+.container:hover {
+    transform: scale(1.02);
+}
+
+/* Headings */
+h1 { font-size: 28px; margin-bottom: 10px; color: #333; }
+.subtitle { font-size: 14px; color: #666; margin-bottom: 30px; }
+
+/* Inputs with icons */
+.input-icon {
+    position: relative;
+    margin: 12px 0;
+}
+.input-icon i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #667eea;
+}
+.input-icon input {
+    width: 100%;
+    padding: 12px 15px 12px 40px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+    transition: 0.3s;
+}
+.input-icon input:focus {
+    border-color: #667eea;
+    outline: none;
+    box-shadow: 0 0 12px rgba(102,126,234,0.4);
+}
+
+/* Button */
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.3s, background-position 0.5s;
+    background-size: 200% 200%;
+    background-position: left;
+}
+
+/* Hover: scale + animated gradient */
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    animation: gradientShift 3s ease infinite;
+}
+
+/* Keyframes for gradient shift */
+@keyframes gradientShift {
+    0% { background-position: left; }
+    50% { background-position: right; }
+    100% { background-position: left; }
+}
+
+/* Result messages */
+.result {
+    margin-top: 25px;
+    font-size: 18px;
+    min-height: 24px;
+}
+.result .success { 
+    color: #2ecc71; 
+    font-weight: bold; 
+    animation: popIn 0.5s ease-out;
+}
+.result .error { color: #e74c3c; font-weight: bold; }
+.result i { margin-right: 8px; }
+
+/* Pop animation for predicted score */
+@keyframes popIn {
+    0% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.1); }
+    100% { opacity: 1; transform: scale(1); }
+}
